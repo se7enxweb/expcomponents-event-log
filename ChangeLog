@@ -1,3 +1,15 @@
+1.5.2 - [unreleased]
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Fixed: ezcLogUnixFileWriter writes one message as one line. Line feeds,
+  carriage returns and other control characters in the message, source,
+  category and extra fields are written as \n, \r and \xNN; tabs are kept.
+- Fixed: ezcLogFileWriter declares the property $defaultFile, which raised a
+  dynamic property deprecation on PHP 8.2 and later.
+- Added: ezcLogFileWriter takes an optional file mode for newly created log
+  files.
+
+
 1.5.1 - Friday 6 November 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
