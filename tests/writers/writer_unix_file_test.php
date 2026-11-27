@@ -78,6 +78,42 @@ class ezcLogUnixFileWriterTest extends ezcTestCase
                                 "Content of default.log doesn't match with the regular expression.");
     }
 
+    private function readLog()
+    {
+        return file_get_contents( $this->getTempDir() . "/default.log" );
+    }
+
+    public function testLineFeedInMessageStaysOnOneLine()
+    {
+        $this->writer->writeLogMessage( "first\nJan 01 00:00:00 [Error] forged", 1, "src", "cat" );
+        $file = $this->readLog();
+        $this->assertSame( 1, substr_count( $file, "\n" ) );
+        $this->assertStringContainsString( 'first\nJan 01', $file );
+    }
+
+    public function testCarriageReturnInExtraValueIsEscaped()
+    {
+        $this->writer->writeLogMessage( "msg", 1, "src", "cat", array( 'key' => "a\r\nb" ) );
+        $file = $this->readLog();
+        $this->assertSame( 1, substr_count( $file, "\n" ) );
+        $this->assertStringContainsString( '(key: a\r\nb)', $file );
+    }
+
+    public function testControlCharactersInSourceAndCategoryAreEscaped()
+    {
+        $this->writer->writeLogMessage( "msg", 1, "UFO\x1Breport", "cat\x00" );
+        $file = $this->readLog();
+        $this->assertStringContainsString( '\x1B', $file );
+        $this->assertStringContainsString( '\x00', $file );
+        $this->assertSame( 0, preg_match( '/[\x00-\x08\x0B-\x1F\x7F]/', $file ) );
+    }
+
+    public function testTabIsKept()
+    {
+        $this->writer->writeLogMessage( "a\tb", 1, "src", "cat" );
+        $this->assertStringContainsString( "a\tb", $this->readLog() );
+    }
+
     public static function suite()
 	{
 		return new \PHPUnit\Framework\TestSuite("ezcLogUnixFileWriterTest");
