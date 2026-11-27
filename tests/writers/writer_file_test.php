@@ -276,6 +276,59 @@ class ezcLogFileWriterTest extends ezcTestCase
     }
 
 
+    public function testConstructionRaisesNoDeprecation()
+    {
+        $deprecations = array();
+        set_error_handler( function ( $no, $str ) use ( &$deprecations ) { $deprecations[] = $str; return true; }, E_DEPRECATED | E_USER_DEPRECATED );
+        try
+        {
+            new ezcLogUnixFileWriter( $this->getTempDir(), 'default.log' );
+        }
+        finally
+        {
+            restore_error_handler();
+        }
+        $this->assertSame( array(), $deprecations );
+        $this->assertTrue( property_exists( 'ezcLogFileWriter', 'defaultFile' ) );
+    }
+
+    public function testFileModeApplied()
+    {
+        if ( ezcBaseFeatures::os() === 'Windows' )
+        {
+            $this->markTestSkipped( 'File modes are not applied on Windows.' );
+        }
+        new ezcLogUnixFileWriter( $this->getTempDir(), 'mode.log', 204800, 3, 0640 );
+        clearstatcache();
+        $this->assertSame( 0640, fileperms( $this->getTempDir() . '/mode.log' ) & 0777 );
+    }
+
+    public function testFileModeAppliedAfterRotation()
+    {
+        if ( ezcBaseFeatures::os() === 'Windows' )
+        {
+            $this->markTestSkipped( 'File modes are not applied on Windows.' );
+        }
+        $writer = new ezcLogUnixFileWriter( $this->getTempDir(), 'default.log', 1, 3, 0640 );
+        $writer->writeLogMessage( 'one', ezcLog::INFO, 'src', 'cat' );
+        $writer = new ezcLogUnixFileWriter( $this->getTempDir(), 'default.log', 1, 3, 0640 );
+        $writer->writeLogMessage( 'two', ezcLog::INFO, 'src', 'cat' );
+        clearstatcache();
+        $this->assertFileExists( $this->getTempDir() . '/default.log.1' );
+        $this->assertSame( 0640, fileperms( $this->getTempDir() . '/default.log' ) & 0777 );
+    }
+
+    public function testNoFileModeKeepsSystemDefault()
+    {
+        if ( ezcBaseFeatures::os() === 'Windows' )
+        {
+            $this->markTestSkipped( 'File modes are not applied on Windows.' );
+        }
+        new ezcLogUnixFileWriter( $this->getTempDir(), 'plain.log' );
+        clearstatcache();
+        $this->assertSame( 0666 & ~umask(), fileperms( $this->getTempDir() . '/plain.log' ) & 0777 );
+    }
+
     public static function suite()
     {
         return new \PHPUnit\Framework\TestSuite("ezcLogFileWriterTest");
