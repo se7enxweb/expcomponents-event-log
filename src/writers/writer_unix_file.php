@@ -70,21 +70,59 @@ class ezcLogUnixFileWriter extends ezcLogFileWriter
 
         if ( sizeof( $extraInfo ) > 0 )
         {
-            $extra =  " (" . $this->implodeWithKey( ", ", ": ", $extraInfo ) . ")";
+            $escaped = array();
+            foreach ( $extraInfo as $key => $val )
+            {
+                $escaped[$this->escapeField( $key )] = $this->escapeField( $val );
+            }
+            $extra =  " (" . $this->implodeWithKey( ", ", ": ", $escaped ) . ")";
         }
 
         if ( $eventCategory == false )
         {
             $eventCategory = "";
         }
+        $safeSource = $this->escapeField( $eventSource );
+        $safeCategory = $this->escapeField( $eventCategory );
+        $message = $this->escapeField( $message );
         $logMsg = date( "M d H:i:s" ) .
             " [".ezcLog::translateSeverityName( $eventType ) .
             "] ".
-            ( $eventSource == "" ? "" : "[$eventSource] ") .
-            ( $eventCategory == "" ? "" : "[$eventCategory] " ).
+            ( $eventSource == "" ? "" : "[$safeSource] ") .
+            ( $eventCategory == "" ? "" : "[$safeCategory] " ).
             "{$message}{$extra}\n";
 
         $this->write( $eventType, $eventSource, $eventCategory, $logMsg );
+    }
+
+    /**
+     * Makes $text safe for a single log line.
+     *
+     * Carriage return and line feed become the two characters \r and \n, every
+     * other control character except tab and DEL becomes \xNN (upper-case hex).
+     * Characters are replaced visibly, never stripped.
+     *
+     * @param mixed $text
+     * @return string
+     */
+    protected function escapeField( $text )
+    {
+        return preg_replace_callback(
+            '/[\x00-\x08\x0A-\x1F\x7F]/',
+            function ( $m )
+            {
+                if ( $m[0] === "\r" )
+                {
+                    return '\r';
+                }
+                if ( $m[0] === "\n" )
+                {
+                    return '\n';
+                }
+                return sprintf( '\x%02X', ord( $m[0] ) );
+            },
+            (string) $text
+        );
     }
 
     /**

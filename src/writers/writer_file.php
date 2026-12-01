@@ -102,6 +102,22 @@ abstract class ezcLogFileWriter implements ezcLogWriter
     protected $maxFiles;
 
     /**
+     * Name of the file that receives the messages which are not mapped to a
+     * file, or null when such messages are discarded.
+     *
+     * @var string
+     */
+    protected $defaultFile;
+
+    /**
+     * Permission bits applied to a log file when it is created, or null to
+     * keep the system default (umask).
+     *
+     * @var int
+     */
+    protected $fileMode;
+
+    /**
      * Constructs an ezcLogFileWriter.
      *
      * The log files will be placed in the directory $logDirectory.
@@ -116,13 +132,20 @@ abstract class ezcLogFileWriter implements ezcLogWriter
      * $maxLogFiles exceeds. Log rotation can be disabled by setting
      * $maxLogRotationSize to false.
      *
+     * Set $fileMode (for example 0640) to apply these permission bits to every
+     * log file this writer creates, including the file created after a
+     * rotation. With null the system default applies. The mode is not applied
+     * on Windows.
+     *
      * @param string $logDirectory
      * @param string $defaultFile
      * @param int $maxLogRotationSize
      * @param int $maxLogFiles
+     * @param int $fileMode
      */
-    public function __construct( $logDirectory, $defaultFile = null, $maxLogRotationSize = 204800, $maxLogFiles = 3 )
+    public function __construct( $logDirectory, $defaultFile = null, $maxLogRotationSize = 204800, $maxLogFiles = 3, $fileMode = null )
     {
+        $this->fileMode = $fileMode;
         $this->maxSize = $maxLogRotationSize;
         $this->maxFiles = $maxLogFiles;
         $this->logDirectory = $logDirectory;
@@ -219,6 +242,7 @@ abstract class ezcLogFileWriter implements ezcLogWriter
             $this->rotateLog( $fileName );
         }
 
+        $isNew = !file_exists( $path );
         $fh = @fopen( $path, "a" );
         if ( $fh === false )
         {
@@ -230,6 +254,11 @@ abstract class ezcLogFileWriter implements ezcLogWriter
             {
                 throw new ezcBaseFilePermissionException( $path, ezcBaseFilePermissionException::WRITE );
             }
+        }
+
+        if ( $isNew && $this->fileMode !== null && ezcBaseFeatures::os() !== 'Windows' )
+        {
+            @chmod( $path, $this->fileMode );
         }
 
         $this->openFiles[$path] = $fh;
