@@ -46,6 +46,12 @@ The component runs on PHP 8.6 and is tested on PHP 7.4 to 8.6.
 - Every file in `src/` and `tests/` passes `php -l` on PHP 7.4, 8.0 and 8.6.
 - The code was searched for the language changes of PHP 8.5 and 8.6 (see below).
 - The repository configures no static analysis, so none was run.
+- Run as root, the two tests that need an unreadable or unwritable file are
+  skipped with the message "Running as root: file permissions are not enforced
+  for root.", because root can write such files anyway. Every other test runs.
+- The component itself writes no database: the database writer is in the
+  separate EventLogDatabaseTiein package, so this suite needs no database
+  service.
 
 ### What changed
 
@@ -73,8 +79,6 @@ The change runs on PHP 7.1 and later: the attribute is a comment before PHP 8.0.
   properties at run time, or overrides an interface method without
   `#[ReturnTypeWillChange]` or a return type, raises its own deprecation.
 - Behaviour of PHP extensions (file system functions and `syslog`) can differ between builds and platforms.
-- File system tests depend on the user running them: run as root, the tests
-  that expect an unreadable or unwritable file fail, on every PHP version.
 - Third-party packages your project installs next to this one.
 
 ### How to find them

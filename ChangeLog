@@ -1,3 +1,14 @@
+1.5.3 - Tuesday 15 December 2026
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Fixed: The two file writer tests that remove file permissions
+  (testCantOpenFileForWriting, testCantCreateFile) are skipped when the suite
+  runs as root, which can write such files anyway; they failed as root on
+  every PHP version.
+- Updated: README.md "PHP 8.6 compatibility" no longer lists the root-only
+  test failures as a known limit.
+
+
 1.5.2 - Tuesday 15 December 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
