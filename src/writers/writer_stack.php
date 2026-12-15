@@ -75,6 +75,7 @@ class ezcLogStackWriter implements ezcLogWriter, IteratorAggregate
      * @see entries
      * @return ArrayObject
      */
+    #[ReturnTypeWillChange]
     public function getIterator()
     {
         return new ArrayObject( $this->entries );

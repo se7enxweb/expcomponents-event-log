@@ -1,4 +1,4 @@
-1.5.2 - [unreleased]
+1.5.2 - Tuesday 15 December 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 - Fixed: ezcLogUnixFileWriter writes one message as one line. Line feeds,
@@ -8,6 +8,14 @@
   dynamic property deprecation on PHP 8.2 and later.
 - Added: ezcLogFileWriter takes an optional file mode for newly created log
   files.
+- Fixed: ezcLogStackWriter::getIterator() is marked with
+  #[ReturnTypeWillChange], which removes a deprecation on PHP 8.1 and later.
+- Updated: The component is tested on PHP 7.4 to 8.6. The test suite passes on
+  PHP 8.6 with every deprecation, notice and warning turned into an error, and
+  every file in src/ and tests/ passes php -l on PHP 7.4, 8.0 and 8.6. The CI
+  workflow runs on PHP 8.6.
+- Added: README.md section "PHP 8.6 compatibility": what was checked, what
+  changed, and where problems could still come up.
 
 
 1.5.1 - Friday 6 November 2026
