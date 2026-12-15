@@ -38,6 +38,18 @@ class ezcLogFileWriterTest extends ezcTestCase
     protected $writer;
     protected $tempDir;
 
+    /**
+     * Skips a test that removes file permissions: root can read and write
+     * such files anyway, so the expected error never happens.
+     */
+    protected function skipWhenRunningAsRoot()
+    {
+        if ( function_exists( 'posix_geteuid' ) && posix_geteuid() === 0 )
+        {
+            $this->markTestSkipped( 'Running as root: file permissions are not enforced for root.' );
+        }
+    }
+
     protected function setUp(): void
     {
         $this->tempDir = $this->createTempDir( "ezcLogTest_" );
@@ -130,6 +142,8 @@ class ezcLogFileWriterTest extends ezcTestCase
 
     public function testCantOpenFileForWriting()
     {
+        $this->skipWhenRunningAsRoot();
+
         try 
         {
             $filter = new ezcLogFilter();
@@ -147,6 +161,8 @@ class ezcLogFileWriterTest extends ezcTestCase
 
     public function testCantCreateFile()
     {
+        $this->skipWhenRunningAsRoot();
+
         try 
         {
             $filter = new ezcLogFilter();
